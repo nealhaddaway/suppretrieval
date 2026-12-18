@@ -22,7 +22,7 @@ public retrieval routes. The package is not currently on CRAN.
 Install the optional app dependencies once, then launch from RStudio:
 
 ```r
-install.packages(c("shiny", "callr", "zip"))
+install.packages(c("shiny", "callr", "zip", "filelock"))
 library(suppretrieval)
 supp_app()
 ```
@@ -32,9 +32,16 @@ start retrieval. The worker runs in a separate local R process; progress shows
 completed DOIs and files retrieved. Use **Stop and export partial results** to
 end the current run and export verified files already obtained. On Windows,
 the worker falls back to sequential retrieval. The app is local-only; it does
-not deploy a public website or store data in a cloud service. Export before
-closing the session (normal cleanup removes the private temporary directory).
+not deploy a public website or store data in a cloud service. Runs are saved in a private persistent local directory. Reopen a saved run or upload the identical RIS to continue from verified DOI checkpoints, export previous results, or start afresh in a new run. Continue uses the original timeout and worker settings; configuration changes or missing/invalid cached files trigger reprocessing. Delete a saved run from the app to remove its local files. The default recovery directory is `file.path(tools::R_user_dir("suppretrieval", "data"), "app-runs")`; override it with `supp_app(recovery_dir = "your-local-folder")`.
 Large batches may take a long time and require sufficient local disk space.
+
+The dashboard distinguishes input records, unique valid DOIs, missing DOI
+records, records with possible supplements (verified downloads or potential
+candidate files), records with verified retrieval, DOI-level deduplicated file
+counts, records with incomplete checks, and records with no files identified.
+Potential candidates are not proof that supplementary files exist; no files
+identified is not proof of absence. Status explanations are shown below the
+results table and included as a human-readable CSV label alongside the code.
 
 The ZIP contains the inventory CSV and folders such as:
 
@@ -56,7 +63,7 @@ same input order). Duplicate DOIs are retrieved once but represented under
 each input workID, with separate folder copies. Common article metadata
 (title, authors, DOI, year, journal, abstract, keywords, etc.) and a JSON
 column retaining all original RIS tags are included. Supplementary details
-include supplementID, original_filename (best available published filename),
+include supplementID, human-readable status and machine-readable status code, original_filename (best available published filename),
 filename_in_zip, zip_path, provider, type, bytes, SHA-256, archive member
 names/count, and retrieval status. Original filenames are preserved where
 available; unsafe characters, reserved names, excessively long names and

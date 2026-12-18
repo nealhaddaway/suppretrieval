@@ -1,7 +1,7 @@
 {
   "schema": "suppretrieval-project-manifest-v1",
   "package": "suppretrieval",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "source_engine": {
     "repository": "ILRI-CGIAR/livestock_umbrella_review",
     "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
@@ -48,6 +48,27 @@
       "tests/regression.R",
       "tests/app-regression.R"
     ],
+    "status": "pending CI"
+  },
+  "distribution": "GitHub; not submitted to CRAN",
+  "shiny": {
+    "launcher": "supp_app()",
+    "local_only": true,
+    "ris_upload": true,
+    "export": "ZIP + long-format CSV",
+    "cleanup": "private persistent local run storage; explicit delete",
+    "workID": "one sequential identifier per RIS record",
+    "duplicate_doi": "retrieve once, export for each input record",
+    "recovery": "open saved run or same RIS hash; continue verified DOI checkpoints, or start afresh",
+    "kpis": "record-level possible supplements and retrieved; distinct DOI-file count; incomplete checks and missing DOI",
+    "status_labels": "human-readable labels plus machine-readable codes"
+  },
+  "previous_package_checks": {
+    "workflow": ".github/workflows/R-CMD-check.yaml",
+    "offline_regression": [
+      "tests/regression.R",
+      "tests/app-regression.R"
+    ],
     "status": "PASS",
     "checked_commit": "dceeef9a8de39e142b8b12a4d25ae29996d0d673",
     "run_id": 50282655794,
@@ -59,30 +80,5 @@
       "macos-latest": "Status: OK"
     },
     "scope": "R CMD check --no-manual; offline RIS, filename, ZIP, inventory and Shiny server checks; no new live publisher retrieval test"
-  },
-  "distribution": "GitHub; not submitted to CRAN",
-  "shiny": {
-    "launcher": "supp_app()",
-    "local_only": true,
-    "ris_upload": true,
-    "export": "ZIP + long-format CSV",
-    "cleanup": "session temporary directory removed on normal session end",
-    "workID": "one sequential identifier per RIS record",
-    "duplicate_doi": "retrieve once, export for each input record"
-  },
-  "previous_package_checks": {
-    "workflow": ".github/workflows/R-CMD-check.yaml",
-    "offline_regression": "tests/regression.R",
-    "status": "PASS",
-    "checked_commit": "ac291fae1c29c9dd513ee0c7a5c85bb8f3ad7452",
-    "run_id": 50280558658,
-    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50280558658",
-    "date": "2026-12-18",
-    "results": {
-      "ubuntu-latest": "Status: OK",
-      "windows-latest": "Status: OK",
-      "macos-latest": "Status: OK"
-    },
-    "scope": "R CMD check --no-manual; offline regression tests; no new live network benchmark"
   }
 }

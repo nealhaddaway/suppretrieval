@@ -1,3 +1,11 @@
+# suppretrieval 0.5.0
+
+- Persistent private local Shiny recovery runs, with resume, start afresh,
+  export saved results, and explicit deletion.
+- Human-readable status labels and explanatory notes, retaining status codes.
+- KPIs distinguish articles with possible supplements, articles with verified
+  files, DOI-level file counts, incomplete checks and records without DOIs.
+
 # suppretrieval 0.4.0
 
 - Local Shiny interface with RIS upload, background retrieval and live progress.

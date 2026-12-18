@@ -86,10 +86,13 @@ export_filename <- function(name, fallback, used = character()) {
 
 # Completed batch results include failures that have no DOI checkpoint.
 app_results <- function(output_dir) {
-  paths <- list.files(file.path(output_dir, "runs"), pattern = "^results[.]json$",
-    recursive = TRUE, full.names = TRUE)
-  if (!length(paths)) return(list())
-  x <- tryCatch(jsonlite::fromJSON(sort(paths, decreasing = TRUE)[1L], simplifyVector = FALSE),
+  runs <- sort(list.dirs(file.path(output_dir, "runs"), recursive = FALSE, full.names = TRUE), decreasing = TRUE)
+  if (!length(runs)) return(list())
+  progress <- tryCatch(jsonlite::fromJSON(file.path(output_dir, "progress.json"), simplifyVector = FALSE), error = function(e) NULL)
+  selected <- if (!is.null(progress$run_id)) runs[basename(runs) == progress$run_id] else character()
+  path <- file.path(if (length(selected)) selected[1L] else runs[1L], "results.json")
+  if (!file.exists(path)) return(list())
+  x <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE),
     error = function(e) list())
   x
 }
@@ -123,14 +126,16 @@ app_inventory <- function(articles, output_dir, stage, incomplete_status = "not_
           f <- file.path(folder, x$file)
           file.exists(f) && identical(file_sha(f), x$sha256)
         }, candidates)
+        if (length(valid) < length(candidates)) status <- "cached_file_invalid"
         if (length(valid)) valid <- valid[!duplicated(vapply(valid, function(x) x$sha256, character(1)))]
         entry <- list(status = status, files = valid, result = result)
         assign(doi, entry, envir = cache)
       }
       status <- entry$status; files <- entry$files; result <- entry$result
     }
-    base <- data.frame(retrieval_status = status, supplementary_file_count = length(files),
-      candidates_identified = if (is.null(result$candidates_identified)) NA_integer_ else result$candidates_identified,
+    base <- data.frame(retrieval_status = status, retrieval_status_label = app_status_label(status),
+      supplementary_file_count = length(files),
+      candidates_identified = if (is.null(result)) NA_integer_ else result$candidates_identified %||% length(result$candidates %||% list()),
       stringsAsFactors = FALSE)
     if (!length(files)) {
       rows[[i]] <- cbind(article, base, data.frame(supplementID = NA_character_,

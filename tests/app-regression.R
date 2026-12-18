@@ -34,6 +34,10 @@ local({
     candidates_identified = 2, downloads = list(one, two)), file.path(folder, "attempt-000001.json"))
   stage <- file.path(root, "stage")
   inv <- i("app_inventory")(a, d, stage)
+  k <- i("app_kpis")(a, d, inv)
+  stopifnot(k$records == 3L, k$indicated == 2L, k$retrieved == 2L, k$files == 2L, k$missing_doi == 1L, k$completed == 1L)
+  stopifnot(inv$retrieval_status_label[1] == "All identified files retrieved [1]",
+    i("app_status_label")("retrieved_with_unresolved_routes") == "Files retrieved; checks incomplete [2]")
   stopifnot(nrow(inv) == 5L, sum(!is.na(inv$supplementID)) == 4L,
     inv$retrieval_status[5] == "missing_or_invalid_doi",
     inv$filename_in_zip[1] == "Data table.csv", inv$filename_in_zip[2] == "Data table_2.csv",
@@ -47,7 +51,10 @@ local({
               length(zfiles) == 5L)
   }
   if (requireNamespace("shiny", quietly = TRUE) &&
-      requireNamespace("zip", quietly = TRUE)) {
+      requireNamespace("zip", quietly = TRUE) && requireNamespace("filelock", quietly = TRUE)) {
+    saved_root <- file.path(root, "saved-runs")
+    old <- options(suppretrieval.recovery_dir = saved_root)
+    on.exit(options(old), add = TRUE)
     stopifnot(grepl("Upload RIS", as.character(i("app_ui")()), fixed = TRUE))
     nodoi <- file.path(root, "no-doi.ris")
     writeLines(c("TY  - JOUR", "TI  - No DOI", "ER  -"), nodoi)
@@ -60,5 +67,31 @@ local({
         state$inventory$retrieval_status == "missing_or_invalid_doi",
         file.exists(file.path(state$run, "supplementary_files.zip")))
     })
+    saved <- i("app_saved_runs")(saved_root)
+    stopifnot(length(saved) == 1L, saved[[1L]]$phase == "complete",
+      file.exists(file.path(saved[[1L]]$path, "articles.rds")))
+    saved_path <- saved[[1L]]$path
+    # A new Shiny session can resume the original run or start a separate one.
+    shiny::testServer(i("app_server"), {
+      session$setInputs(saved_run = basename(saved_path), open_saved = 1)
+      stopifnot(state$phase == "recoverable", identical(state$run, saved_path))
+      session$setInputs(resume = 1)
+      stopifnot(state$phase == "complete", identical(state$run, saved_path))
+      session$setInputs(timeout = 25, workers = 1, start = 1)
+      stopifnot(state$phase == "complete", !identical(state$run, saved_path))
+    })
+    stopifnot(length(i("app_saved_runs")(saved_root)) == 2L)
+    # Offline background worker exercises lock and persistent progress.
+    run <- i("app_new_run")(saved_root, a, "example.ris", "test-hash", 25, 1L)
+    worker <- i("app_start_worker")(character(), run, 25, 1L)
+    worker$wait(timeout = 30000)
+    stopifnot(!worker$is_alive(), isTRUE(worker$get_result()$finished),
+      file.exists(file.path(run, "progress.json")), i("app_run_available")(run))
+    # A completed checkpoint is not reprocessed during continuation.
+    supp_retrieve("10.1234/example", run, cfg)
+    checkpoint_dir <- file.path(run, "records", i("sha")("10.1234/example"))
+    supp_batch(c("10.1234/example", "10.1234/second"), run, cfg)
+    stopifnot(length(list.files(checkpoint_dir, "^attempt-")) == 1L,
+      supp_progress(run)$completed == 2)
   }
 })
