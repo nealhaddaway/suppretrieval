@@ -48,7 +48,17 @@
       "tests/regression.R",
       "tests/app-regression.R"
     ],
-    "status": "pending CI"
+    "status": "PASS",
+    "checked_commit": "ffa363d0f5b7e30b54f7d11fb64084a64c38f4dd",
+    "run_id": 50294574482,
+    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50294574482",
+    "date": "2026-12-18",
+    "results": {
+      "ubuntu-latest": "Status: OK",
+      "windows-latest": "Status: OK",
+      "macos-latest": "Status: OK"
+    },
+    "scope": "R CMD check --no-manual and offline synthetic app regression including KPI and persistent run recovery; no new live publisher benchmark"
   },
   "distribution": "GitHub; not submitted to CRAN",
   "shiny": {
