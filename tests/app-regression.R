@@ -55,14 +55,19 @@ local({
     saved_root <- file.path(root, "saved-runs")
     old <- options(suppretrieval.recovery_dir = saved_root)
     on.exit(options(old), add = TRUE)
-    stopifnot(grepl("Upload RIS", as.character(i("app_ui")()), fixed = TRUE))
+    html <- as.character(i("app_ui")())
+    stopifnot(grepl("Upload RIS", html, fixed = TRUE),
+              grepl('data-min="5"', html, fixed = TRUE),
+              grepl('data-max="120"', html, fixed = TRUE))
     nodoi <- file.path(root, "no-doi.ris")
     writeLines(c("TY  - JOUR", "TI  - No DOI", "ER  -"), nodoi)
     shiny::testServer(i("app_server"), {
       session$setInputs(ris = list(name = "no-doi.ris", size = file.info(nodoi)$size,
         type = "text/plain", datapath = nodoi))
       stopifnot(state$phase == "ready", nrow(state$articles) == 1L)
-      session$setInputs(timeout = 25, workers = 1, start = 1)
+      session$setInputs(timeout = 4, workers = 1, start = 1)
+      stopifnot(state$phase == "ready", is.null(state$run))
+      session$setInputs(timeout = 5, workers = 1, start = 2)
       stopifnot(state$phase == "complete", nrow(state$inventory) == 1L,
         state$inventory$retrieval_status == "missing_or_invalid_doi",
         file.exists(file.path(state$run, "supplementary_files.zip")))

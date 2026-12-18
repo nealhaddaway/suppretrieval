@@ -1,3 +1,7 @@
+# suppretrieval 0.5.1
+
+- Request timeout uses a bounded 5–120 second slider; invalid server inputs remain rejected.
+
 # suppretrieval 0.5.0
 
 - Persistent private local Shiny recovery runs, with resume, start afresh,

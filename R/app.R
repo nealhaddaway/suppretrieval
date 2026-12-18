@@ -46,7 +46,7 @@ app_ui <- function() {
                            buttonLabel = "Choose file", placeholder = "No file selected"),
           shiny::uiOutput("file_summary"), t$div(class = "divider"),
           shiny::uiOutput("recovery_controls"), t$div(class = "divider"),
-          shiny::numericInput("timeout", "Request timeout (seconds)", value = 25, min = 5, max = 120, step = 5),
+          shiny::sliderInput("timeout", "Request timeout (seconds)", value = 25, min = 5, max = 120, step = 1, ticks = FALSE),
           shiny::numericInput("workers", "Parallel DOI workers", value = 1, min = 1, max = 4, step = 1),
           shiny::uiOutput("controls"),
           t$p(class = "foot", "Downloads are attempted using public or configured authorised access. No filenames are required.")),
@@ -94,7 +94,7 @@ app_server <- function(input, output, session, recovery_dir = getOption("suppret
     state$run <- run; state$source_name <- m$source_name; state$source_hash <- m$source_hash
     state$inventory <- NULL; state$stage <- NULL; state$progress <- NULL; state$process <- NULL
     state$phase <- "recoverable"
-    shiny::updateNumericInput(session, "timeout", value = m$timeout)
+    shiny::updateSliderInput(session, "timeout", value = m$timeout)
     shiny::updateNumericInput(session, "workers", value = m$workers)
     state$message <- "Saved run opened. Continue using verified checkpoints, export saved results, or start afresh."
     state$tick <- state$tick + 1L
@@ -195,9 +195,9 @@ app_server <- function(input, output, session, recovery_dir = getOption("suppret
       }
       meta <- app_run_meta(state$run); timeout <- meta$timeout; workers <- meta$workers
     }
-    if (length(timeout) != 1L || is.na(timeout) || timeout < 5 || timeout > 120 ||
+    if (length(timeout) != 1L || !is.numeric(timeout) || !is.finite(timeout) || timeout < 5 || timeout > 120 ||
         length(workers) != 1L || is.na(workers) || workers < 1 || workers > 4) {
-      shiny::showNotification("Check timeout and worker settings.", type = "error"); return()
+      shiny::showNotification("Request timeout must be 5 to 120 seconds; workers must be 1 to 4.", type = "error"); return()
     }
     state$inventory <- NULL; state$stage <- NULL; state$progress <- NULL; state$process <- NULL
     if (!resume) {

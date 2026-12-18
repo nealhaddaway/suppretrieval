@@ -1,7 +1,7 @@
 {
   "schema": "suppretrieval-project-manifest-v1",
   "package": "suppretrieval",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "source_engine": {
     "repository": "ILRI-CGIAR/livestock_umbrella_review",
     "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
@@ -48,17 +48,7 @@
       "tests/regression.R",
       "tests/app-regression.R"
     ],
-    "status": "PASS",
-    "checked_commit": "ffa363d0f5b7e30b54f7d11fb64084a64c38f4dd",
-    "run_id": 50294574482,
-    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50294574482",
-    "date": "2026-12-18",
-    "results": {
-      "ubuntu-latest": "Status: OK",
-      "windows-latest": "Status: OK",
-      "macos-latest": "Status: OK"
-    },
-    "scope": "R CMD check --no-manual and offline synthetic app regression including KPI and persistent run recovery; no new live publisher benchmark"
+    "status": "pending CI"
   },
   "distribution": "GitHub; not submitted to CRAN",
   "shiny": {
@@ -71,7 +61,8 @@
     "duplicate_doi": "retrieve once, export for each input record",
     "recovery": "open saved run or same RIS hash; continue verified DOI checkpoints, or start afresh",
     "kpis": "record-level possible supplements and retrieved; distinct DOI-file count; incomplete checks and missing DOI",
-    "status_labels": "human-readable labels plus machine-readable codes"
+    "status_labels": "human-readable labels plus machine-readable codes",
+    "request_timeout": "bounded slider, 5–120 seconds, enforced server-side"
   },
   "previous_package_checks": {
     "workflow": ".github/workflows/R-CMD-check.yaml",
@@ -80,15 +71,15 @@
       "tests/app-regression.R"
     ],
     "status": "PASS",
-    "checked_commit": "dceeef9a8de39e142b8b12a4d25ae29996d0d673",
-    "run_id": 50282655794,
-    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50282655794",
+    "checked_commit": "ffa363d0f5b7e30b54f7d11fb64084a64c38f4dd",
+    "run_id": 50294574482,
+    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50294574482",
     "date": "2026-12-18",
     "results": {
       "ubuntu-latest": "Status: OK",
       "windows-latest": "Status: OK",
       "macos-latest": "Status: OK"
     },
-    "scope": "R CMD check --no-manual; offline RIS, filename, ZIP, inventory and Shiny server checks; no new live publisher retrieval test"
+    "scope": "R CMD check --no-manual and offline synthetic app regression including KPI and persistent run recovery; no new live publisher benchmark"
   }
 }
