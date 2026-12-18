@@ -1,7 +1,7 @@
 {
   "schema": "suppretrieval-project-manifest-v1",
   "package": "suppretrieval",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "source_engine": {
     "repository": "ILRI-CGIAR/livestock_umbrella_review",
     "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
@@ -62,7 +62,8 @@
     "recovery": "open saved run or same RIS hash; continue verified DOI checkpoints, or start afresh",
     "kpis": "record-level possible supplements and retrieved; distinct DOI-file count; incomplete checks and missing DOI",
     "status_labels": "human-readable labels plus machine-readable codes",
-    "request_timeout": "bounded slider, 5–120 seconds, enforced server-side"
+    "request_timeout": "bounded slider, 5–120 seconds, enforced server-side",
+    "kpi_display": "Positive counts only; four compact cards per row on desktop, two on narrow phones."
   },
   "previous_package_checks": {
     "workflow": ".github/workflows/R-CMD-check.yaml",
@@ -71,15 +72,15 @@
       "tests/app-regression.R"
     ],
     "status": "PASS",
-    "checked_commit": "ffa363d0f5b7e30b54f7d11fb64084a64c38f4dd",
-    "run_id": 50294574482,
-    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50294574482",
+    "checked_commit": "b02944bfada41675770303398ecbaa0d5766deec",
+    "run_id": 50295511861,
+    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50295511861",
     "date": "2026-12-18",
     "results": {
       "ubuntu-latest": "Status: OK",
       "windows-latest": "Status: OK",
       "macos-latest": "Status: OK"
     },
-    "scope": "R CMD check --no-manual and offline synthetic app regression including KPI and persistent run recovery; no new live publisher benchmark"
+    "scope": "R CMD check and offline regressions, including bounded timeout and persistent recovery; no new live publisher benchmark"
   }
 }

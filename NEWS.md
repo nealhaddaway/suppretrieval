@@ -1,3 +1,7 @@
+# suppretrieval 0.5.2
+
+- Hide zero-value KPI cards and use a compact four-column desktop grid, with up to two rows.
+
 # suppretrieval 0.5.1
 
 - Request timeout uses a bounded 5–120 second slider; invalid server inputs remain rejected.

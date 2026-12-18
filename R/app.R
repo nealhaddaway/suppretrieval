@@ -23,9 +23,9 @@ app_ui <- function() {
       .file-preview{background:#eef5f0;padding:12px 14px;border-radius:9px;margin-top:12px;color:#315b4e;overflow-wrap:anywhere}
       .state{padding:12px 14px;border-radius:9px;background:#eef5f0;color:#295448;margin:12px 0;line-height:1.5}
       .state.warn{background:#fff5de;color:#715317}.state.error{background:#fbe9e6;color:#852c2c}
-      .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
-      .metric{padding:17px 13px;background:#f7faf8;border:1px solid var(--line);border-radius:11px}
-      .saved-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stack-actions{display:grid;gap:8px}.metric small{color:var(--muted);display:block;font-size:12px}.metric strong{display:block;font-size:28px;font-weight:700;margin-bottom:4px;font-variant-numeric:tabular-nums}
+      .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+      .metric{min-width:0;padding:10px;background:#f7faf8;border:1px solid var(--line);border-radius:9px}
+      .saved-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stack-actions{display:grid;gap:8px}.metric small{color:var(--muted);display:block;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}.metric strong{display:block;font-size:22px;line-height:1.1;font-weight:700;margin-bottom:3px;font-variant-numeric:tabular-nums}
       .progress-track{height:10px;background:#e4eee8;border-radius:10px;overflow:hidden;margin:14px 0 6px}
       .progress-fill{background:#26896a;height:100%;transition:width .25s}.progress-label{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
       .downloads{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
@@ -34,7 +34,8 @@ app_ui <- function() {
       .table>tbody>tr>td{border-top:1px solid #e8eee9;vertical-align:top}
       .foot{color:var(--muted);margin:12px 0 0;font-size:12px;line-height:1.6}
       .divider{height:1px;background:var(--line);margin:20px 0}
-      @media(max-width:780px){.layout{grid-template-columns:1fr}.hero{padding:24px;align-items:flex-start;flex-direction:column}.container-fluid{padding:16px}.panelx{padding:18px}.metric strong{font-size:23px}}
+      @media(max-width:780px){.layout{grid-template-columns:1fr}.hero{padding:24px;align-items:flex-start;flex-direction:column}.container-fluid{padding:16px}.panelx{padding:18px}}
+      @media(max-width:480px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:20px}}
       "))),
     t$div(class = "hero", t$div(t$h1("suppretrieval"),
       t$p("Retrieve supplementary files from your bibliography, then export the files and a linked, analysis-ready inventory.")),
@@ -65,6 +66,26 @@ app_ui <- function() {
     t$div(class = "foot", "suppretrieval ", as.character(utils::packageVersion("suppretrieval")),
       " | ", t$a("Source code and documentation", href = "https://github.com/nealhaddaway/suppretrieval", target = "_blank", rel = "noopener"))
   )
+}
+
+app_kpi_cards <- function(k) {
+  t <- shiny::tags
+  labels <- c(records = "RIS records", valid_dois = "Unique valid DOIs",
+    missing_doi = "Records without DOI", indicated = "Records with possible supplements",
+    retrieved = "Records with files retrieved", files = "Files retrieved (per DOI)",
+    unresolved = "Records with incomplete checks",
+    no_files_identified = "Records with no files identified")
+  values <- vapply(names(labels), function(key) {
+    value <- k[[key]]
+    if (length(value) == 1L) as.numeric(value) else 0
+  }, numeric(1))
+  active <- which(is.finite(values) & values > 0)
+  if (!length(active)) return(NULL)
+  cards <- lapply(active, function(j) {
+    t$div(class = "metric", t$strong(unname(values[j])), t$small(unname(labels[j])))
+  })
+  t$div(t$div(class = "metrics", cards),
+    t$p(class = "foot", "Possible supplements includes retrieved files and unverified candidates. Record counts include duplicate DOIs; file counts deduplicate by DOI and checksum. No files identified does not prove absence."))
 }
 
 app_server <- function(input, output, session, recovery_dir = getOption("suppretrieval.recovery_dir", app_recovery_dir())) {
@@ -282,17 +303,7 @@ app_server <- function(input, output, session, recovery_dir = getOption("suppret
     if (is.null(x)) x <- data.frame(DOI = character())
     app_kpis(x, state$run, state$inventory)
   })
-  output$metrics <- shiny::renderUI({
-    k <- metrics()
-    metric <- function(value, label) t$div(class = "metric", t$strong(value), t$small(label))
-    t$div(t$div(class = "metrics", metric(k$records, "RIS records"),
-      metric(k$valid_dois, "Unique valid DOIs"), metric(k$missing_doi, "Records without DOI"),
-      metric(k$indicated, "Records with possible supplements"),
-      metric(k$retrieved, "Records with files retrieved"), metric(k$files, "Files retrieved (per DOI)"),
-      metric(k$unresolved, "Records with incomplete checks"),
-      metric(k$no_files_identified, "Records with no files identified")),
-      t$p(class = "foot", "Possible supplements includes retrieved files and unverified candidates. Record counts include duplicate DOIs; file counts deduplicate by DOI and checksum. No files identified does not prove absence."))
-  })
+  output$metrics <- shiny::renderUI(app_kpi_cards(metrics()))
   output$progress_bar <- shiny::renderUI({
     k <- metrics()
     total <- k$valid_dois; completed <- k$completed

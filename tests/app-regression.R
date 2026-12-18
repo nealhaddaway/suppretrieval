@@ -58,7 +58,21 @@ local({
     html <- as.character(i("app_ui")())
     stopifnot(grepl("Upload RIS", html, fixed = TRUE),
               grepl('data-min="5"', html, fixed = TRUE),
-              grepl('data-max="120"', html, fixed = TRUE))
+              grepl('data-max="120"', html, fixed = TRUE),
+              grepl("grid-template-columns:repeat(4,minmax(0,1fr))", html, fixed = TRUE))
+    # KPI cards render only positive counts, with no placeholders.
+    zero_k <- lapply(k, function(x) 0L)
+    stopifnot(is.null(i("app_kpi_cards")(zero_k)))
+    partial_k <- zero_k
+    partial_k$records <- 3L
+    partial_k$valid_dois <- 2L
+    partial_html <- as.character(i("app_kpi_cards")(partial_k))
+    all_html <- as.character(i("app_kpi_cards")(lapply(k, function(x) 1L)))
+    count_cards <- function(x) length(regmatches(x, gregexpr('class="metric"', x, fixed = TRUE))[[1L]])
+    stopifnot(count_cards(partial_html) == 2L, count_cards(all_html) == 8L,
+              grepl("RIS records", partial_html, fixed = TRUE),
+              !grepl("Records without DOI", partial_html, fixed = TRUE),
+              grepl("Records without DOI", all_html, fixed = TRUE))
     nodoi <- file.path(root, "no-doi.ris")
     writeLines(c("TY  - JOUR", "TI  - No DOI", "ER  -"), nodoi)
     shiny::testServer(i("app_server"), {
