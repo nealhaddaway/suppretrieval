@@ -1,0 +1,9 @@
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+.Renviron
+supplementary-output/
+outputs/
+*.Rcheck/
+*.tar.gz

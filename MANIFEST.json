@@ -1,0 +1,26 @@
+{
+  "schema": "suppretrieval-project-manifest-v1",
+  "package": "suppretrieval",
+  "version": "0.3.0",
+  "source_engine": {
+    "repository": "ILRI-CGIAR/livestock_umbrella_review",
+    "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
+    "files": {"R/core.R":"a695d2ea9568bc061173a992cc0658c335d8c668","R/providers.R":"e18cca0265907691210d1eadb8a658d386201933","R/retrieve.R":"cc12af34fd6464ee85af29c95264bb5972d60d6a"},
+    "status": "unchanged from V3"
+  },
+  "entrypoints": ["supp_config", "normalise_doi", "supp_discover", "supp_retrieve", "supp_batch", "supp_resume", "supp_progress", "supp_report", "supp_manual", "supp_validation"],
+  "runtime": {"progress":"progress.json","checkpoints":"records/<doi-sha256>/attempt-*.json","manual":"records/<doi-sha256>/manual-*.json","run_details":"runs/<run-id>/results.json"},
+  "validation": {
+    "dataset": "inst/extdata/validation_oa.csv",
+    "summary": "inst/extdata/validation_summary.json",
+    "method": "inst/extdata/README.md",
+    "source_holdout_n": 30,
+    "oa_subset_n": 23,
+    "v2_independent_run": 50096634018,
+    "v3_replay_run": 50275063740,
+    "v3_independent": false,
+    "contains_downloaded_content": false
+  },
+  "package_checks": {"workflow": ".github/workflows/R-CMD-check.yaml","offline_regression":"tests/regression.R","status":"pending CI"},
+  "distribution": "GitHub; not submitted to CRAN"
+}
