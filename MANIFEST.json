@@ -1,7 +1,7 @@
 {
   "schema": "suppretrieval-project-manifest-v1",
   "package": "suppretrieval",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "source_engine": {
     "repository": "ILRI-CGIAR/livestock_umbrella_review",
     "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
@@ -82,5 +82,12 @@
       "macos-latest": "Status: OK"
     },
     "scope": "R CMD check and offline regressions, including bounded timeout and persistent recovery; no new live publisher benchmark"
+  },
+  "last_failed_check": {
+    "version": "0.5.2",
+    "checked_commit": "330d29ce68c4d3fb22672a00008e99a38a54858c",
+    "run_id": 50304829645,
+    "status": "FAIL",
+    "cause": "CSS regression assertion searched rendered body rather than the separate HTML head."
   }
 }

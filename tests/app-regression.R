@@ -55,11 +55,13 @@ local({
     saved_root <- file.path(root, "saved-runs")
     old <- options(suppretrieval.recovery_dir = saved_root)
     on.exit(options(old), add = TRUE)
-    html <- as.character(i("app_ui")())
+    rendered <- htmltools::renderTags(i("app_ui")())
+    html <- as.character(rendered$html)
+    head_html <- as.character(rendered$head)
     stopifnot(grepl("Upload RIS", html, fixed = TRUE),
               grepl('data-min="5"', html, fixed = TRUE),
               grepl('data-max="120"', html, fixed = TRUE),
-              grepl("grid-template-columns:repeat(4,minmax(0,1fr))", html, fixed = TRUE))
+              grepl("grid-template-columns:repeat(4,minmax(0,1fr))", head_html, fixed = TRUE))
     # KPI cards render only positive counts, with no placeholders.
     zero_k <- lapply(k, function(x) 0L)
     stopifnot(is.null(i("app_kpi_cards")(zero_k)))

@@ -1,3 +1,7 @@
+# suppretrieval 0.5.3
+
+- Fix the KPI CSS regression test to inspect the rendered HTML head separately from the body.
+
 # suppretrieval 0.5.2
 
 - Hide zero-value KPI cards and use a compact four-column desktop grid, with up to two rows.
