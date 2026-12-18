@@ -17,6 +17,54 @@ library(suppretrieval)
 Requires R >= 4.1.0. No terminal, paid service, account or LLM is needed for
 public retrieval routes. The package is not currently on CRAN.
 
+## Shiny app: upload RIS and download supplementary files
+
+Install the optional app dependencies once, then launch from RStudio:
+
+```r
+install.packages(c("shiny", "callr", "zip"))
+library(suppretrieval)
+supp_app()
+```
+
+Choose an RIS bibliography, review the number of records and unique DOIs, and
+start retrieval. The worker runs in a separate local R process; progress shows
+completed DOIs and files retrieved. Use **Stop and export partial results** to
+end the current run and export verified files already obtained. On Windows,
+the worker falls back to sequential retrieval. The app is local-only; it does
+not deploy a public website or store data in a cloud service. Export before
+closing the session (normal cleanup removes the private temporary directory).
+Large batches may take a long time and require sufficient local disk space.
+
+The ZIP contains the inventory CSV and folders such as:
+
+```text
+supplementary_inventory.csv
+supplementary_files/
+  W000001/
+    Data table.xlsx
+    Supplementary figure.pdf
+  W000002/
+    Appendix.docx
+```
+
+The separately downloadable CSV is identical to the one inside the ZIP. It
+contains one row per article-file combination, and one row with empty file
+fields for each article with no verified files, including missing/invalid
+DOIs. A generated workID identifies each input RIS record (stable for the
+same input order). Duplicate DOIs are retrieved once but represented under
+each input workID, with separate folder copies. Common article metadata
+(title, authors, DOI, year, journal, abstract, keywords, etc.) and a JSON
+column retaining all original RIS tags are included. Supplementary details
+include supplementID, original_filename (best available published filename),
+filename_in_zip, zip_path, provider, type, bytes, SHA-256, archive member
+names/count, and retrieval status. Original filenames are preserved where
+available; unsafe characters, reserved names, excessively long names and
+within-work collisions are adjusted only for the ZIP path. Files for which
+no original name is exposed use the best available fallback. CSV values
+that could be interpreted as spreadsheet formulas are prefixed with an
+apostrophe for safety. No download URLs or credentials are exported.
+
 ## Quick start
 
 ```r
@@ -119,9 +167,9 @@ service for untrusted URLs or multi-tenant execution.
 
 ## Provenance and licence
 
-V3 retrieval engine ported without alteration from
+V3 retrieval engine originally ported from
 [ILRI-CGIAR/livestock_umbrella_review](https://github.com/ILRI-CGIAR/livestock_umbrella_review/commit/e9071811f6536b7dba0baf4313b88d79e19ab6f9).
-See `MANIFEST.json` for version, validation and progress conventions.
+Version 0.4.0 additionally preserves original filenames as export metadata; retrieval selection and validation rules are unchanged. See `MANIFEST.json` for version, validation and progress conventions.
 GPL-3 applies to package code, not third-party publications or their
 supplements.
 

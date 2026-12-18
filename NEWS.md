@@ -1,3 +1,12 @@
+# suppretrieval 0.4.0
+
+- Local Shiny interface with RIS upload, background retrieval and live progress.
+- ZIP of verified supplementary files organised by generated workID and a
+  long-format CSV containing all RIS records, including unsuccessful works.
+- Preserve source filename metadata alongside safe cache filenames.
+- Offline regression checks for RIS parsing, duplicate DOIs, file naming,
+  archive paths, inventory and Shiny server export.
+
 # suppretrieval 0.3.0
 
 - Standalone packaging of the livestock supplementary-retrieval V3 engine.

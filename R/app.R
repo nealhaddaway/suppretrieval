@@ -1,0 +1,253 @@
+# Local, single-user Shiny interface. No browser-side external services.
+app_ui <- function() {
+  t <- shiny::tags
+  shiny::fluidPage(
+    t$head(t$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
+      t$style(shiny::HTML("
+      :root{--ink:#19332d;--green:#176d5b;--muted:#61786f;--line:#dce7e1;--bg:#f3f7f4}
+      body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);font-size:14px}
+      .container-fluid{max-width:1200px;padding:32px 28px 48px}
+      .hero{background:#173f36;border-radius:18px;padding:32px 36px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}
+      .hero h1{font-size:34px;font-weight:750;letter-spacing:-1.5px;margin:0 0 7px}
+      .hero p{color:#c4dfd1;max-width:580px;margin:0;line-height:1.6;font-size:15px}
+      .local{background:#295448;border:1px solid #53806d;padding:8px 13px;border-radius:20px;white-space:nowrap;font-size:12px;color:#e0f3e8}
+      .layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
+      .panelx{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;margin-bottom:20px;box-shadow:0 3px 12px #19332d08}
+      .panelx h2{margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-.4px}.panelx p{line-height:1.55;color:var(--muted);margin-bottom:18px}
+      .step{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);font-weight:700;margin-bottom:9px}
+      .btn{border-radius:8px;font-weight:650;padding:10px 14px;white-space:normal}
+      .btn-primary,.btn-primary:focus{background:var(--green);border:1px solid var(--green);color:white}.btn-primary:hover{background:#125748;border-color:#125748}
+      .btn-default{color:var(--green);border:1px solid #a9c5b6;background:#fff}.btn-default:hover{background:#e8f2ed;color:#134b3c;border-color:#a9c5b6}
+      .btn-block{width:100%}.control-label{color:var(--ink);font-weight:650}.form-control{border-radius:8px;border-color:#ccd9d2;box-shadow:none}
+      .input-group .btn{padding:7px 12px;border-radius:8px 0 0 8px}.input-group .form-control{height:36px}
+      .file-preview{background:#eef5f0;padding:12px 14px;border-radius:9px;margin-top:12px;color:#315b4e;overflow-wrap:anywhere}
+      .state{padding:12px 14px;border-radius:9px;background:#eef5f0;color:#295448;margin:12px 0;line-height:1.5}
+      .state.warn{background:#fff5de;color:#715317}.state.error{background:#fbe9e6;color:#852c2c}
+      .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+      .metric{padding:17px 13px;background:#f7faf8;border:1px solid var(--line);border-radius:11px}
+      .metric small{color:var(--muted);display:block;font-size:12px}.metric strong{display:block;font-size:28px;font-weight:700;margin-bottom:4px;font-variant-numeric:tabular-nums}
+      .progress-track{height:10px;background:#e4eee8;border-radius:10px;overflow:hidden;margin:14px 0 6px}
+      .progress-fill{background:#26896a;height:100%;transition:width .25s}.progress-label{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+      .downloads{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+      .table-wrap{overflow-x:auto;max-height:385px;overflow-y:auto}
+      .table{font-size:13px;margin:0}.table>thead>tr>th{background:#edf4ef;color:#3c6253;position:sticky;top:0;border-bottom:1px solid var(--line);white-space:nowrap}
+      .table>tbody>tr>td{border-top:1px solid #e8eee9;vertical-align:top}
+      .foot{color:var(--muted);margin:12px 0 0;font-size:12px;line-height:1.6}
+      .divider{height:1px;background:var(--line);margin:20px 0}
+      @media(max-width:780px){.layout{grid-template-columns:1fr}.hero{padding:24px;align-items:flex-start;flex-direction:column}.container-fluid{padding:16px}.panelx{padding:18px}.metric strong{font-size:23px}}
+      "))),
+    t$div(class = "hero", t$div(t$h1("suppretrieval"),
+      t$p("Retrieve supplementary files from your bibliography, then export the files and a linked, analysis-ready inventory.")),
+      t$span(class = "local", shiny::icon("lock"), " Local session")),
+    t$div(class = "layout",
+      t$div(
+        t$section(class = "panelx", t$h2("Upload RIS"), t$p("Choose an RIS export from your reference manager or review software."),
+          shiny::fileInput("ris", NULL, accept = c(".ris", ".txt", "application/x-research-info-systems"),
+                           buttonLabel = "Choose file", placeholder = "No file selected"),
+          shiny::uiOutput("file_summary"), t$div(class = "divider"),
+          shiny::numericInput("timeout", "Request timeout (seconds)", value = 25, min = 5, max = 120, step = 5),
+          shiny::numericInput("workers", "Parallel DOI workers", value = 1, min = 1, max = 4, step = 1),
+          shiny::uiOutput("controls"),
+          t$p(class = "foot", "Downloads are attempted using public or configured authorised access. No filenames are required.")),
+        t$section(class = "panelx", t$h2("Your files stay local"),
+          t$p("The app uses a private temporary directory and removes it when the session closes normally. Export results before closing."),
+          t$p(class = "foot", "Only DOIs are submitted for discovery. The RIS metadata and downloaded files are not uploaded to a third-party service. Do not redistribute attachments without permission."))),
+      t$div(
+        t$section(class = "panelx", t$h2("Progress"), shiny::uiOutput("run_state"), shiny::uiOutput("metrics"),
+          shiny::uiOutput("progress_bar"),
+          t$p(class = "foot", "A missing file or unresolved route does not establish that supplements are absent.")),
+        t$section(class = "panelx", t$h2("Download files and inventory"),
+          shiny::uiOutput("export_controls"),
+          t$div(class = "table-wrap", shiny::tableOutput("preview")),
+          t$p(class = "foot", shiny::textOutput("preview_note", inline = TRUE))))),
+    t$div(class = "foot", "suppretrieval ", as.character(utils::packageVersion("suppretrieval")),
+      " | ", t$a("Source code and documentation", href = "https://github.com/nealhaddaway/suppretrieval", target = "_blank", rel = "noopener"))
+  )
+}
+
+app_server <- function(input, output, session) {
+  t <- shiny::tags
+  scratch <- tempfile("suppretrieval-session-")
+  dir.create(scratch, mode = "0700")
+  state <- shiny::reactiveValues(articles = NULL, message = "Upload an RIS file to begin.",
+    phase = "empty", process = NULL, run = NULL, progress = NULL, inventory = NULL,
+    stage = NULL)
+  stop_process <- function() {
+    p <- shiny::isolate(state$process)
+    if (!is.null(p) && p$is_alive()) {
+      try(p$kill_tree(), silent = TRUE)
+      if (p$is_alive()) try(p$kill(), silent = TRUE)
+      try(p$wait(timeout = 3000), silent = TRUE)
+    }
+  }
+  session$onSessionEnded(function() {
+    stop_process()
+    unlink(scratch, recursive = TRUE, force = TRUE)
+  })
+
+  shiny::observeEvent(input$ris, {
+    if (identical(state$phase, "running")) {
+      shiny::showNotification("Stop the current run before uploading another bibliography.", type = "warning")
+      return()
+    }
+    state$articles <- NULL; state$inventory <- NULL; state$progress <- NULL
+    state$stage <- NULL; state$run <- NULL; state$process <- NULL
+    tryCatch({
+      if (input$ris$size > 50 * 1024^2) stop("RIS file exceeds 50 MB.")
+      x <- ris_parse(input$ris$datapath)
+      state$articles <- x
+      state$phase <- "ready"
+      state$message <- "Bibliography loaded. Start retrieval when ready."
+    }, error = function(e) {
+      state$phase <- "error"; state$message <- conditionMessage(e)
+    })
+  })
+
+  output$file_summary <- shiny::renderUI({
+    x <- state$articles
+    if (is.null(x)) return(NULL)
+    t$div(class = "file-preview", t$strong(nrow(x), " records"), t$br(),
+      length(unique(x$DOI[!is.na(x$DOI)])), " unique valid DOIs", t$br(),
+      sum(is.na(x$DOI)), " records without a valid DOI")
+  })
+
+  output$controls <- shiny::renderUI({
+    if (identical(state$phase, "running")) {
+      shiny::actionButton("stop", "Stop and export partial results", class = "btn-default btn-block",
+                          icon = shiny::icon("stop"))
+    } else if (!is.null(state$articles)) {
+      shiny::actionButton("start", if (state$phase %in% c("complete", "stopped", "error")) "Run again" else "Start retrieval",
+                          class = "btn-primary btn-block", icon = shiny::icon("play"))
+    }
+  })
+
+  prepare <- function(incomplete_status) {
+    state$phase <- "preparing"; state$message <- "Preparing verified files and the inventory."
+    tryCatch({
+      stage <- file.path(state$run, "export")
+      unlink(stage, recursive = TRUE, force = TRUE)
+      inventory <- app_inventory(state$articles, state$run, stage, incomplete_status)
+      app_write_csv(inventory, file.path(stage, "supplementary_inventory.csv"))
+      app_make_zip(stage, file.path(state$run, "supplementary_files.zip"))
+      state$inventory <- inventory; state$stage <- stage
+      state$phase <- if (incomplete_status == "interrupted") "stopped" else "complete"
+      state$message <- if (state$phase == "stopped") "Stopped. Verified files and partial results are ready."
+        else "Retrieval finished. Your files and long-format inventory are ready."
+    }, error = function(e) {
+      state$phase <- "error"; state$message <- paste("Export could not be prepared:", conditionMessage(e))
+    })
+  }
+
+  shiny::observeEvent(input$start, {
+    shiny::req(state$articles)
+    if (identical(state$phase, "running")) return()
+    timeout <- input$timeout; workers <- input$workers
+    if (length(timeout) != 1L || is.na(timeout) || timeout < 5 || timeout > 120 ||
+        length(workers) != 1L || is.na(workers) || workers < 1 || workers > 4) {
+      shiny::showNotification("Check timeout and worker settings.", type = "error"); return()
+    }
+    state$inventory <- NULL; state$stage <- NULL; state$progress <- NULL
+    run <- tempfile("run-", tmpdir = scratch); dir.create(run, mode = "0700")
+    state$run <- run
+    dois <- unique(state$articles$DOI[!is.na(state$articles$DOI)])
+    if (!length(dois)) { prepare("not_processed"); return() }
+    state$phase <- "running"; state$message <- "Retrieving supplementary files. You can stop and export at any time."
+    tryCatch({
+      worker <- function(dois, run, timeout, workers) {
+        suppretrieval::supp_batch(dois, output_dir = run,
+          config = suppretrieval::supp_config(timeout = timeout), workers = workers)
+      }
+      environment(worker) <- baseenv()
+      state$process <- callr::r_bg(worker,
+        args = list(dois = dois, run = run, timeout = timeout, workers = as.integer(workers)),
+        libpath = .libPaths(), supervise = TRUE, stdout = file.path(run, "worker.log"),
+        stderr = file.path(run, "worker-error.log"))
+    }, error = function(e) {
+      state$phase <- "error"; state$message <- "Could not start the retrieval worker. Check your R installation."
+    })
+  })
+
+  shiny::observeEvent(input$stop, {
+    if (!identical(state$phase, "running")) return()
+    stop_process()
+    if (!is.null(state$process) && state$process$is_alive()) {
+      state$message <- "Unable to stop the worker yet. Please try again."; return()
+    }
+    prepare("interrupted")
+  })
+
+  shiny::observe({
+    if (!identical(state$phase, "running")) return()
+    shiny::invalidateLater(800, session)
+    p <- state$process
+    if (is.null(p)) return()
+    path <- file.path(state$run, "progress.json")
+    if (file.exists(path)) {
+      progress <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE), error = function(e) NULL)
+      if (!is.null(progress)) state$progress <- progress
+    }
+    if (!p$is_alive()) {
+      succeeded <- tryCatch({ p$get_result(); TRUE }, error = function(e) FALSE)
+      prepare(if (succeeded) "not_processed" else "interrupted")
+    }
+  })
+
+  output$run_state <- shiny::renderUI({
+    css <- if (state$phase == "error") "state error" else if (state$phase == "stopped") "state warn" else "state"
+    t$div(class = css, state$message)
+  })
+  output$metrics <- shiny::renderUI({
+    x <- state$articles; p <- state$progress; inv <- state$inventory
+    total <- if (is.null(x)) 0 else nrow(x)
+    unique_dois <- if (is.null(x)) 0 else length(unique(x$DOI[!is.na(x$DOI)]))
+    files <- if (is.null(inv)) p$files %||% 0 else sum(!is.na(inv$supplementID))
+    metric <- function(value, label) t$div(class = "metric", t$strong(value), t$small(label))
+    t$div(class = "metrics", metric(total, "RIS records"), metric(unique_dois, "Unique valid DOIs"),
+      metric(files, if (is.null(inv)) "Retrieved DOI files" else "Files in export"))
+  })
+  output$progress_bar <- shiny::renderUI({
+    x <- state$articles; p <- state$progress
+    total <- if (is.null(x)) 0 else length(unique(x$DOI[!is.na(x$DOI)]))
+    completed <- p$completed %||% 0
+    percent <- if (total) round(100 * min(completed, total) / total) else 0
+    t$div(t$div(class = "progress-track", t$div(class = "progress-fill", style = paste0("width:", percent, "%"))),
+      t$div(class = "progress-label", completed, " / ", total, " DOIs completed"))
+  })
+  output$export_controls <- shiny::renderUI({
+    if (is.null(state$inventory)) return(t$p("Downloads become available after retrieval finishes or is stopped."))
+    t$div(class = "downloads", shiny::downloadButton("download_zip", "Download ZIP", class = "btn-primary"),
+      shiny::downloadButton("download_csv", "Download CSV", class = "btn-default"))
+  })
+  output$preview <- shiny::renderTable({
+    x <- state$articles; inv <- state$inventory
+    if (!is.null(inv)) return(utils::head(inv[, c("workID", "title", "DOI", "retrieval_status", "filename_in_zip")], 30))
+    if (!is.null(x)) return(utils::head(x[, c("workID", "title", "DOI")], 30))
+    NULL
+  }, striped = TRUE, hover = TRUE, spacing = "s", na = "")
+  output$preview_note <- shiny::renderText({
+    if (!is.null(state$inventory)) paste(nrow(state$inventory), "inventory rows. Showing up to 30; downloads include all rows.")
+    else if (!is.null(state$articles)) "Showing up to 30 uploaded records."
+    else "Upload a bibliography to preview records."
+  })
+  output$download_csv <- shiny::downloadHandler(filename = function() "supplementary_inventory.csv",
+    content = function(file) {
+      shiny::req(state$stage)
+      if (!file.copy(file.path(state$stage, "supplementary_inventory.csv"), file, overwrite = TRUE)) stop("CSV copy failed")
+    }, contentType = "text/csv")
+  output$download_zip <- shiny::downloadHandler(filename = function() "supplementary_files.zip",
+    content = function(file) {
+      shiny::req(state$inventory)
+      if (!file.copy(file.path(state$run, "supplementary_files.zip"), file, overwrite = TRUE)) stop("ZIP copy failed")
+    }, contentType = "application/zip")
+}
+
+supp_app <- function(launch.browser = TRUE) {
+  required <- c("shiny", "callr", "zip")
+  missing <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(missing)) stop("Install app dependencies first: install.packages(c(",
+    paste(sprintf('"%s"', missing), collapse = ", "), "))", call. = FALSE)
+  old <- options(shiny.maxRequestSize = max(getOption("shiny.maxRequestSize", 0), 50 * 1024^2))
+  on.exit(options(old), add = TRUE)
+  shiny::runApp(shiny::shinyApp(ui = app_ui(), server = app_server),
+                host = "127.0.0.1", launch.browser = launch.browser)
+}

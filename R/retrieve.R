@@ -38,7 +38,12 @@ save_payload <- function(tmp, name, mime, cand, folder, cfg) {
    target<-existing[1]
    if(!identical(file_sha(target),hash))stop("Existing file hash mismatch")
  } else if(!file.copy(tmp,target,overwrite=FALSE)) stop("File copy failed")
- list(status="downloaded",candidate=cand,file=file.path("files",basename(target)),sha256=hash,bytes=size,kind=kind,original_name=nm,archive_members=as.list(archive_members),archive_member_count=length(archive_members))
+ # Preserve the best available original name separately from the safe cache name.
+ source_name<-basename(gsub("\\\\","/",utils::URLdecode(str1(name))))
+ url_name<-basename(utils::URLdecode(sub("[?#].*$","",cand$url)))
+ if(identical(name,name_from_url(cand$url))&&nzchar(url_name))source_name<-url_name
+ if(!nzchar(source_name)||source_name%in%c(".",".."))source_name<-nm
+ list(status="downloaded",candidate=cand,file=file.path("files",basename(target)),sha256=hash,bytes=size,kind=kind,original_name=nm,source_filename=source_name,archive_members=as.list(archive_members),archive_member_count=length(archive_members))
 }
 fetch_candidate <- function(cand,folder,cfg) {
  tmp<-tempfile();on.exit(unlink(tmp))
@@ -53,7 +58,16 @@ fetch_candidate <- function(cand,folder,cfg) {
    if(!file_ext(name)||(!grepl("^f([.]txt)?$",dn,ignore.case=TRUE)&&format_matches(dn,file_kind(tmp,mime))))name<-dn
  }
  if(!nzchar(name))name<-name_from_url(cand$url)
- if(cand$provider!="epmc_archive") return(list(save_payload(tmp,name,mime,cand,folder,cfg)))
+ if(cand$provider!="epmc_archive") {
+   saved<-save_payload(tmp,name,mime,cand,folder,cfg)
+   if(identical(saved$status,"downloaded")&&grepl("filename\\*=",disp,ignore.case=TRUE)) {
+     extname<-sub(".*filename\\*=([^;]+).*","\\1",disp,ignore.case=TRUE)
+     extname<-sub("^[^']*'[^']*'","",trimws(extname))
+     extname<-basename(gsub("\\\\","/",utils::URLdecode(extname)))
+     if(nzchar(extname)&&!extname%in%c(".",".."))saved$source_filename<-extname
+   }
+   return(list(saved))
+ }
  if(file_kind(tmp,mime)!="zip")return(list(list(status="rejected",reason="invalid_epmc_archive",candidate=cand)))
  info<-tryCatch(utils::unzip(tmp,list=TRUE),error=function(e)NULL)
  if(is.null(info))return(list(list(status="rejected",reason="unreadable_epmc_archive",candidate=cand)))
