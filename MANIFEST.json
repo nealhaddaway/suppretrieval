@@ -5,11 +5,31 @@
   "source_engine": {
     "repository": "ILRI-CGIAR/livestock_umbrella_review",
     "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
-    "files": {"R/core.R":"a695d2ea9568bc061173a992cc0658c335d8c668","R/providers.R":"e18cca0265907691210d1eadb8a658d386201933","R/retrieve.R":"cc12af34fd6464ee85af29c95264bb5972d60d6a"},
+    "files": {
+      "R/core.R": "a695d2ea9568bc061173a992cc0658c335d8c668",
+      "R/providers.R": "e18cca0265907691210d1eadb8a658d386201933",
+      "R/retrieve.R": "cc12af34fd6464ee85af29c95264bb5972d60d6a"
+    },
     "status": "unchanged from V3"
   },
-  "entrypoints": ["supp_config", "normalise_doi", "supp_discover", "supp_retrieve", "supp_batch", "supp_resume", "supp_progress", "supp_report", "supp_manual", "supp_validation"],
-  "runtime": {"progress":"progress.json","checkpoints":"records/<doi-sha256>/attempt-*.json","manual":"records/<doi-sha256>/manual-*.json","run_details":"runs/<run-id>/results.json"},
+  "entrypoints": [
+    "supp_config",
+    "normalise_doi",
+    "supp_discover",
+    "supp_retrieve",
+    "supp_batch",
+    "supp_resume",
+    "supp_progress",
+    "supp_report",
+    "supp_manual",
+    "supp_validation"
+  ],
+  "runtime": {
+    "progress": "progress.json",
+    "checkpoints": "records/<doi-sha256>/attempt-*.json",
+    "manual": "records/<doi-sha256>/manual-*.json",
+    "run_details": "runs/<run-id>/results.json"
+  },
   "validation": {
     "dataset": "inst/extdata/validation_oa.csv",
     "summary": "inst/extdata/validation_summary.json",
@@ -21,6 +41,20 @@
     "v3_independent": false,
     "contains_downloaded_content": false
   },
-  "package_checks": {"workflow": ".github/workflows/R-CMD-check.yaml","offline_regression":"tests/regression.R","status":"pending CI"},
+  "package_checks": {
+    "workflow": ".github/workflows/R-CMD-check.yaml",
+    "offline_regression": "tests/regression.R",
+    "status": "PASS",
+    "checked_commit": "ac291fae1c29c9dd513ee0c7a5c85bb8f3ad7452",
+    "run_id": 50280558658,
+    "run_url": "https://github.com/nealhaddaway/suppretrieval/actions/runs/50280558658",
+    "date": "2026-12-18",
+    "results": {
+      "ubuntu-latest": "Status: OK",
+      "windows-latest": "Status: OK",
+      "macos-latest": "Status: OK"
+    },
+    "scope": "R CMD check --no-manual; offline regression tests; no new live network benchmark"
+  },
   "distribution": "GitHub; not submitted to CRAN"
 }
